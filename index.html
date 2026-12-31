@@ -591,6 +591,7 @@ footer{margin-top:70px;border-top:1px solid var(--line);background:rgba(0,0,0,.2
       <a href="#games">All Games</a>
     </div>
     <p class="copy">© 2026 Creepy Crawler Studios · Pookie, Ginger and all games created by Shaun Morgan. Publisher names: Shauniffer (Microsoft Store) · Creepycrawler (Meta) · Shauniffer123 (itch.io &amp; Game Jolt) · shauniverse513 (Gumroad). Prices in CAD on Gumroad; store prices may vary by platform.</p>
+    <p class="copy" id="visit-counter" hidden>Site visits: <span id="visit-count"></span> · counted since Dec 31, 2026 · no cookies</p>
   </div>
 </footer>
 
@@ -666,6 +667,27 @@ footer{margin-top:70px;border-top:1px solid var(--line);background:rgba(0,0,0,.2
     });
   });
   search.addEventListener('input',apply);
+})();
+</script>
+<script>
+// Privacy-friendly visit counter: no cookies, no personal data sent, one count per browser session.
+// Respects Do Not Track / Global Privacy Control (shows the total without counting that visit).
+(function(){
+  var KEY = 'creepycrawler-studios-visits-d4905fe2';
+  var BASE = 'https://countapi.mileshilliard.com/api/v1/';
+  var optedOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  var counted = false;
+  try { counted = sessionStorage.getItem('ccs-visit-counted') === '1'; } catch(e) {}
+  var action = (optedOut || counted) ? 'get' : 'hit';
+  fetch(BASE + action + '/' + KEY)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (typeof d.value !== 'number') return;
+      if (action === 'hit') { try { sessionStorage.setItem('ccs-visit-counted','1'); } catch(e) {} }
+      document.getElementById('visit-count').textContent = d.value.toLocaleString();
+      document.getElementById('visit-counter').hidden = false;
+    })
+    .catch(function(){ /* counter service unreachable: leave hidden */ });
 })();
 </script>
 </body>
