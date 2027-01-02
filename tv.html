@@ -40,11 +40,50 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog img{width:100%;aspect-ratio:1
 footer{opacity:.88;padding:30px 0;border-top:1px solid #3b1d63;margin-top:40px}
 .skel{height:180px;border-radius:14px;background:linear-gradient(100deg,#180b2b,#2a1450,#180b2b);background-size:200% 100%;animation:s 1.2s infinite}@keyframes s{to{background-position:-200% 0}}
 @media(max-width:700px){.hero{min-height:340px}.hero .in{padding:22px}.card{flex-basis:175px}#q{flex:1}.topin{padding:10px 12px}.wrap{padding:0 12px 24px}}
+/* --- layout repair + features --- */
+html,body{overflow-x:hidden}img{max-width:100%}
+.topin{flex-wrap:nowrap}.logo{white-space:nowrap;font-size:1.45rem}
+.top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.top nav::-webkit-scrollbar{display:none}.top nav button{white-space:nowrap;flex:0 0 auto}
+#q{min-width:120px}.mic{flex:0 0 auto;padding:10px 13px}.mic.listening{background:#c0392b;color:#fff;border-color:#c0392b}
+.banner{max-height:250px;object-fit:contain;background:#120826;margin-top:14px;border-radius:18px;border:2px solid #5b2a86}
+.hero{min-height:330px;margin:16px 0}.hero .in{padding:26px}
+.guidewrap{overflow-x:auto}.guide{min-width:520px}
+dialog{max-height:92vh;overflow-y:auto}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.stars button{background:none;border:0;padding:2px 3px;font-size:1.35rem;line-height:1;color:#6b5496;cursor:pointer}
+.stars button.on{color:#ffb020}.stars button:hover{outline:none;color:#ffb020}
+.colcard{text-align:left}.colcard .meta b{font-size:1.05rem}
+.trivia{background:#180b2b;border:2px solid #5b2a86;border-radius:18px;padding:20px;margin:22px 0}
+.trivia .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.trivia .opts button{text-align:left;border-radius:12px;padding:13px 15px}
+.trivia .opts button.right{background:#1e7a46;border-color:#1e7a46;color:#fff}
+.trivia .opts button.wrong{background:#8e2434;border-color:#8e2434;color:#fff}
+.sleepbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#sleepLeft{font-weight:800;color:#ffb26b}
+.toast{max-width:92vw;text-align:center}
+@media(max-width:700px){
+ .topin{gap:8px;padding:8px 10px;flex-wrap:wrap}.logo{font-size:1.15rem}
+ #q{flex:1 1 auto;min-width:70px;padding:9px 12px}#profile{padding:9px 8px;max-width:92px}
+ .top{position:static}.top nav{order:3;flex-basis:100%}
+ .banner{max-height:130px;margin-top:10px}
+ .hero{min-height:290px}.hero .in{padding:18px}h1{font-size:2.3rem}.tag{font-size:1.05rem}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+ .card{flex-basis:150px}h2{margin:24px 0 10px}
+ button,.btn{padding:9px 13px}.chip{font-size:.82rem;padding:5px 10px}
+}
+
+.topin{flex-wrap:wrap}.top nav{order:3;flex:1 1 100%}
+.bar button,.bar .btn{flex:0 1 auto}
+.hero .in{max-width:100%;overflow-wrap:break-word}
+.card img{height:150px}
+dialog img{height:260px}
+.chips .chip{flex:0 1 auto}
+@media(max-width:700px){.card img{height:105px}dialog img{height:170px}.hero .in{padding:16px}}
 </style></head><body>
 <header class="top"><div class="topin">
 <a class="logo" href="tv.html">Creepy Crawler TV</a>
 <nav id="tabs" aria-label="Browse"></nav>
-<input id="q" type="search" placeholder="Search titles, series, genres…  ( / )" aria-label="Search">
+<input id="q" type="search" placeholder="Search titles, series, genres…  ( / )" aria-label="Search"><button id="mic" class="mic" type="button" title="Voice search" aria-label="Voice search">🎤</button>
 <select id="profile" aria-label="Profile"><option>Shaun</option><option>Guest</option><option>Kids</option></select>
 </div></header>
 <main class="wrap">
@@ -56,23 +95,37 @@ footer{opacity:.88;padding:30px 0;border-top:1px solid #3b1d63;margin-top:40px}
 <p class="tag">Playable legal horror, classics, comedy, action, TV &amp; live channels — created by Shaun Morgan</p>
 <p id="heroMeta" class="muted">Loading catalog…</p>
 <div class="chips" id="stats"></div>
-<p><button class="btn primary" id="heroPlay">▶ Play featured</button> <button id="heroList">+ My List</button> <a class="btn" href="#live">Live TV</a> <a class="btn" href="#browse">Browse all</a></p>
+<p class="bar"><button class="btn primary" id="heroPlay">▶ Play featured</button> <button id="heroList">+ My List</button> <button id="shuffleHorror">🎲 Shuffle Horror</button> <button id="shuffleAny">Shuffle Anything</button> <a class="btn" href="#live">Live TV</a> <a class="btn" href="#browse">Browse all</a></p>
 </div></section>
 
 <section id="player" hidden><h2 id="now"></h2><div id="screen"></div>
 <p class="bar"><button id="watchedBtn">Mark watched</button><button id="listBtn">+ My List</button>
 <a class="btn" id="dl" target="_blank" rel="noopener">Download / Archive page</a>
-<button id="partyBtn">Copy watch party link</button><button id="closePlayer">Close player</button></p>
+<button id="partyBtn">Copy watch party link</button><button id="offlineBtn">⬇ Offline list</button><button id="closePlayer">Close player</button></p>
+<p class="bar">Your rating: <span class="stars" id="playerStars"></span></p>
+<div class="sleepbar"><label for="sleepSel">🌙 Sleep timer</label><select id="sleepSel"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select><span id="sleepLeft" role="timer"></span></div>
 <p class="muted">Subtitles: use the player's CC button where the Archive copy provides captions. Resume, watched and My List save in this browser per profile. Downloads are the legal Archive/CC/public-domain files.</p></section>
 
 <div id="rows"></div>
 
+<section class="trivia" id="triviaSec" hidden><h2 style="margin-top:0">🧠 Creepy Crawler Trivia</h2>
+<p class="muted" id="triviaScore"></p><p id="triviaQ" style="font-size:1.15rem;font-weight:700"></p>
+<div class="opts" id="triviaOpts"></div>
+<p class="bar"><button id="triviaNext" hidden>Next question →</button><button id="triviaClose">Close trivia</button></p></section>
+
+<section id="moreWays"><h2>More Ways to Watch</h2><div class="bar">
+<button id="mwShuffle">🎲 Shuffle Horror</button><button id="mwCollections">📚 Collections</button>
+<button id="mwTrivia">🧠 Play Trivia</button><button id="mwOffline">⬇ My Offline List</button>
+<button id="mwExport">Export offline downloads (.txt)</button></div>
+<p class="muted">Ratings, collections, trivia score and your offline list save in this browser per profile. Offline list = titles you plan to download; the catalog itself is cached for offline browsing after your first visit.</p></section>
+
 <section id="live"><h2>Live TV Guide</h2><div class="bar" id="channels"></div>
-<table class="guide"><thead><tr><th>Channel</th><th>Now</th><th>Next</th></tr></thead><tbody id="guide"></tbody></table></section>
+<div class="guidewrap"><table class="guide"><thead><tr><th>Channel</th><th>Now</th><th>Next</th></tr></thead><tbody id="guide"></tbody></table></div></section>
 
 <section id="browse"><h2 id="browseTitle">Browse</h2>
 <div class="bar" id="genreChips"></div>
-<div class="bar"><select id="sort" aria-label="Sort"><option value="pop">Popular / featured</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A–Z</option></select>
+<div class="bar" id="decadeChips" aria-label="Browse by decade"></div>
+<div class="bar"><select id="sort" aria-label="Sort"><option value="pop">Popular / featured</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">A–Z</option><option value="rated">★ My top rated</option></select>
 <span id="count" class="muted">Loading catalog…</span></div>
 <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 <p><button id="more">Show more</button></p></section>
@@ -92,12 +145,18 @@ footer{opacity:.88;padding:30px 0;border-top:1px solid #3b1d63;margin-top:40px}
 <p id="dMeta" class="muted"></p><p id="dDesc"></p>
 <p class="bar"><button class="btn primary" id="dPlay">▶ Play</button><button id="dList">+ My List</button><button id="dWatched">Mark watched</button>
 <a class="btn" id="dDl" target="_blank" rel="noopener">Download</a><button id="dParty">Watch party</button><button id="dClose">Close</button></p>
+<p class="bar">Your rating: <span class="stars" id="dStars"></span>
+<button id="dOffline">⬇ Offline list</button></p>
+<p class="bar"><select id="dColSel" aria-label="Add to collection"></select>
+<input id="dColNew" placeholder="New collection name" aria-label="New collection name">
+<button id="dColAdd">Add to collection</button></p>
+<p class="muted" id="dTrivia"></p>
 <p class="muted">Legal Archive / Creative Commons / public-domain copy. Subtitles via player CC where captions exist.</p></div></dialog>
 <div id="toast" class="toast" hidden></div>
 
 <script>
 const $=id=>document.getElementById(id);
-let CAT=[],view='Home',genre='',shown=60,current=null,hero=null,detailRow=null;
+let CAT=[],view='Home',genre='',decade=null,shown=60,current=null,hero=null,detailRow=null;
 const profile=()=>$('profile').value;
 const store=()=>{try{return JSON.parse(localStorage.getItem('cctv-'+profile())||'{}')}catch(e){return{}}};
 const save=s=>{try{localStorage.setItem('cctv-'+profile(),JSON.stringify(s))}catch(e){}};
@@ -106,18 +165,27 @@ const txt=r=>(r[0]+' '+(r[7]||'')+' '+r[4]+' '+r[5]).toLowerCase();
 const kids=r=>/animation|cartoon|kids|family|educational/i.test(r[4]+' '+r[5]+' '+(r[7]||''))&&!r[6]&&!/horror|vintage erotica/i.test(txt(r));
 const img=r=>r[2]?'https://archive.org/services/img/'+encodeURIComponent(r[2]):'';
 function toast(m){let t=$('toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,2600)}
-const tabs=['Home','Popular','For You','Horror','Comedy','Action','Movies','Series','Kids','Newer Picks','Continue Watching','My List','Watched'];
+const tabs=['Home','Popular','For You','Horror','Comedy','Action','Movies','Series','Kids','Newer Picks','Collections','Continue Watching','My List','Offline','Watched'];
+let activeCol=null;
 tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;if(t==='Home')b.className='on';
- b.onclick=()=>{view=t;shown=60;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ b.onclick=()=>{view=t;activeCol=null;shown=60;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   $('browseTitle').textContent=t==='Home'?'Browse All':t;render();document.getElementById('browse').scrollIntoView({behavior:'smooth'})};$('tabs').appendChild(b)});
 ['','horror','mystery','comedy','action','western','science fiction','animation','documentary','newsreel','educational'].forEach(g=>{
  let b=document.createElement('button');b.textContent=g?g[0].toUpperCase()+g.slice(1):'All genres';if(!g)b.className='on';
  b.onclick=()=>{genre=g;shown=60;document.querySelectorAll('#genreChips button').forEach(x=>x.classList.toggle('on',x===b));render()};$('genreChips').appendChild(b)});
 
+const DECADES=[1890,1900,1910,1920,1930,1940,1950,1960,1970,1980,1990,2000,2010,2020];
+[null,...DECADES,0].forEach(dc=>{let b=document.createElement('button');
+ b.textContent=dc===null?'All decades':dc===0?'Year unknown':dc+'s';
+ if(dc===null)b.className='on';
+ b.onclick=()=>{decade=dc;shown=60;
+  document.querySelectorAll('#decadeChips button').forEach(x=>x.classList.toggle('on',x===b));render()};
+ $('decadeChips').appendChild(b)});
 function base(){return CAT.filter(r=>profile()!=='Kids'||kids(r))}
 function filtered(){let s=store(),q=$('q').value.toLowerCase().trim();
  let a=base().filter(r=>{
   if(genre&&!txt(r).includes(genre))return false;
+  if(decade!==null){if(decade===0){if(r[1])return false}else if(!r[1]||Math.floor(r[1]/10)*10!==decade)return false}
   if(view==='Horror'&&!r[6])return false;
   if(view==='Comedy'&&!/comedy/.test(txt(r)))return false;
   if(view==='Action'&&!/action|western|serial|adventure/.test(txt(r)))return false;
@@ -129,11 +197,14 @@ function filtered(){let s=store(),q=$('q').value.toLowerCase().trim();
   if(view==='Continue Watching'&&!(s.pos&&s.pos[key(r)]>10))return false;
   if(view==='My List'&&!(s.list&&s.list[key(r)]))return false;
   if(view==='Watched'&&!(s.watched&&s.watched[key(r)]))return false;
+  if(view==='Offline'&&!(s.offline&&s.offline[key(r)]))return false;
+  if(view==='Collection'&&activeCol&&!activeCol.test(r,s))return false;
   return !q||(txt(r)+' '+r[1]).includes(q)});
  let so=$('sort').value;
  if(view==='Newer Picks'||so==='new')a.sort((x,y)=>(y[1]||0)-(x[1]||0));
  else if(so==='old')a.sort((x,y)=>(x[1]||9999)-(y[1]||9999));
  else if(so==='az')a.sort((x,y)=>x[0].localeCompare(y[0]));
+ else if(so==='rated')a.sort((x,y)=>(((s.ratings||{})[key(y)]||0)-((s.ratings||{})[key(x)]||0)));
  else if(view==='For You')a.sort((x,y)=>(y[6]-x[6])||((y[1]||0)-(x[1]||0)));
  if(view==='Popular')a=a.slice(0,100);
  return a}
@@ -143,7 +214,9 @@ function card(r,badge){let s=store(),d=document.createElement('button');d.classN
  d.innerHTML=(img(r)?'<img loading="lazy" alt="" src="'+img(r)+'">':'<img alt="">')+'<div class="meta">'
   +(badge?'<span class="badge">'+badge+'</span>':'')+'<b></b><span class="muted"></span>'
   +(s.watched&&s.watched[key(r)]?' <span class="muted">✓ Watched</span>':'')
-  +(s.list&&s.list[key(r)]?' <span class="muted">★ My List</span>':'')+'</div>'
+  +(s.list&&s.list[key(r)]?' <span class="muted">★ My List</span>':'')
+  +(s.offline&&s.offline[key(r)]?' <span class="muted">⬇ Offline</span>':'')
+  +((s.ratings&&s.ratings[key(r)])?' <span class="muted">'+'★'.repeat(s.ratings[key(r)])+'</span>':'')+'</div>'
   +(pos?'<div class="prog"><i style="width:'+Math.min(95,Math.max(4,pos/60))+'%"></i></div>':'');
  d.querySelector('b').textContent=(r[7]?r[7]+': ':'')+r[0];
  d.querySelector('.muted').textContent=[r[1]||'Year unknown',r[4]].join(' · ');
@@ -167,14 +240,16 @@ function renderRows(){let s=store(),b=base();$('rows').innerHTML='';
  row('Kids & Family',b.filter(kids));
  let mine=b.filter(r=>s.list&&s.list[key(r)]);row('My List',mine)}
 
-function render(){let a=filtered();
+function render(){if(view==='Collections'){renderCollections();renderRows();return}
+ let a=filtered();
  $('count').textContent=a.length.toLocaleString()+' titles shown · '+CAT.length.toLocaleString()+' playable in catalog · profile: '+profile();
  $('grid').innerHTML='';
  if(!a.length)$('grid').innerHTML='<p class="muted">Nothing here yet for this profile/filter. Try search, or add titles to My List.</p>';
  a.slice(0,shown).forEach(r=>$('grid').appendChild(card(r)));
  $('more').hidden=shown>=a.length;renderRows()}
 $('more').onclick=()=>{shown+=60;render()};
-['q','sort'].forEach(id=>$(id).oninput=()=>{shown=60;render()});
+$('q').oninput=()=>{shown=60;if($('q').value.trim()&&['Offline','Collection','Collections','My List','Watched','Continue Watching'].includes(view)){view='Home';activeCol=null;$('browseTitle').textContent='Browse All';document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.textContent==='Home'))}render()};
+$('sort').oninput=()=>{shown=60;render()};
 $('profile').onchange=()=>{shown=60;$('kidsbar').hidden=profile()!=='Kids';
  $('live').style.display=profile()==='Kids'?'none':'';$('originals').style.display=profile()==='Kids'?'none':'';
  toast(profile()+' profile');render()};
@@ -186,20 +261,24 @@ function openDetail(r){detailRow=r;$('dImg').src=img(r);$('dKick').textContent=r
  $('dMeta').textContent=[r[1]||'Year unknown',r[4],r[5]].filter(Boolean).join(' · ');
  $('dDesc').textContent=desc(r);
  $('dDl').href=r[2]?(r[3]?'https://archive.org/download/'+encodeURIComponent(r[2])+'/'+encodeURIComponent(r[3]):'https://archive.org/details/'+encodeURIComponent(r[2])):'#';
+ paintStars($('dStars'),r);paintColSel();
+ $('dTrivia').textContent=triviaFact(r);
  let dlg=$('detail');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
 $('dClose').onclick=()=>$('detail').close();
 $('dPlay').onclick=()=>{$('detail').close();play(detailRow)};
 $('dList').onclick=()=>toggle('list',detailRow);
 $('dWatched').onclick=()=>toggle('watched',detailRow);
 $('dParty').onclick=()=>party(detailRow);
+$('dOffline').onclick=()=>toggle('offline',detailRow);
+$('dColAdd').onclick=()=>addToCollection(detailRow);
 
 function toggle(kind,r){if(!r)return;let s=store();s[kind]=s[kind]||{};s[kind][key(r)]=!s[kind][key(r)];save(s);
- toast(s[kind][key(r)]?(kind==='list'?'Added to My List':'Marked watched'):(kind==='list'?'Removed from My List':'Marked unwatched'));render()}
+ toast(s[kind][key(r)]?(kind==='list'?'Added to My List':kind==='offline'?'Added to offline list':'Marked watched'):(kind==='list'?'Removed from My List':kind==='offline'?'Removed from offline list':'Marked unwatched'));render()}
 function party(r){if(!r)return;let u=location.origin+location.pathname+'#watch='+encodeURIComponent(key(r));
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Watch party link copied')).catch(()=>prompt('Copy watch party link',u))}
 
 function play(r,offset){if(!r||!r[2]){toast('No playable Archive copy in catalog for this title yet');return}
- current=r;$('player').hidden=false;$('now').textContent=(r[7]?r[7]+': ':'')+r[0]+(r[1]?' ('+r[1]+')':'');
+ current=r;paintStars($('playerStars'),r);$('player').hidden=false;$('now').textContent=(r[7]?r[7]+': ':'')+r[0]+(r[1]?' ('+r[1]+')':'');
  let s=store(),pos=offset||(s.pos&&s.pos[key(r)])||0;
  if(r[3]){$('screen').innerHTML='<video controls autoplay playsinline src="https://archive.org/download/'+encodeURIComponent(r[2])+'/'+encodeURIComponent(r[3])+'"></video>';
   let v=$('screen').querySelector('video');v.onloadedmetadata=()=>{if(pos>5)v.currentTime=pos};
@@ -212,6 +291,7 @@ function play(r,offset){if(!r||!r[2]){toast('No playable Archive copy in catalog
 $('watchedBtn').onclick=()=>toggle('watched',current);
 $('listBtn').onclick=()=>toggle('list',current);
 $('partyBtn').onclick=()=>party(current);
+$('offlineBtn').onclick=()=>toggle('offline',current);
 $('closePlayer').onclick=()=>{$('screen').innerHTML='';$('player').hidden=true;current=null};
 
 function marathon(list,seed){if(!list.length)return[null,null];let slot=Math.floor(Date.now()/3600000);return[list[(slot+seed)%list.length],list[(slot+seed+1)%list.length]]}
@@ -236,6 +316,155 @@ function live(){let horror=CAT.filter(r=>r[6]&&r[2]),silent=CAT.filter(r=>r[1]&&
   $('channels').appendChild(b);
   let tr=document.createElement('tr');tr.innerHTML='<td>'+c[0]+'</td><td>Live now</td><td>Live</td>';$('guide').appendChild(tr)})}
 
+
+/* ===== ratings / shuffle / sleep / voice / collections / trivia / offline ===== */
+function rate(r,n){if(!r)return;let s=store();s.ratings=s.ratings||{};
+ if(s.ratings[key(r)]===n)delete s.ratings[key(r)];else s.ratings[key(r)]=n;save(s);
+ toast(s.ratings[key(r)]?('Rated '+n+' star'+(n>1?'s':'')):'Rating cleared');
+ paintStars($('dStars'),detailRow);paintStars($('playerStars'),current);render()}
+function paintStars(el,r){if(!el)return;el.innerHTML='';let cur=r?((store().ratings||{})[key(r)]||0):0;
+ for(let i=1;i<=5;i++){let b=document.createElement('button');b.type='button';b.textContent='★';
+  b.className=i<=cur?'on':'';b.title='Rate '+i+' of 5';b.setAttribute('aria-label','Rate '+i+' of 5');
+  b.onclick=()=>rate(r,i);el.appendChild(b)}}
+function shufflePick(horrorOnly){let pool=base().filter(r=>r[2]&&(!horrorOnly||r[6]));
+ if(profile()==='Kids')pool=base().filter(r=>r[2]);
+ if(!pool.length){toast('Nothing to shuffle yet — catalog still loading');return}
+ let r=pool[Math.floor(Math.random()*pool.length)];
+ toast('🎲 '+(r[7]?r[7]+': ':'')+r[0]);play(r,0)}
+$('shuffleHorror').onclick=()=>shufflePick(true);
+$('shuffleAny').onclick=()=>shufflePick(false);
+$('mwShuffle').onclick=()=>shufflePick(true);
+let sleepEnd=0,sleepTick=null;
+function stopSleep(){sleepEnd=0;clearInterval(sleepTick);sleepTick=null;$('sleepLeft').textContent=''}
+$('sleepSel').onchange=()=>{let mins=+$('sleepSel').value;stopSleep();
+ if(!mins){toast('Sleep timer off');return}
+ sleepEnd=Date.now()+mins*60000;toast('🌙 Sleep timer: '+mins+' minutes');
+ sleepTick=setInterval(()=>{let left=sleepEnd-Date.now();
+  if(left<=0){stopSleep();$('sleepSel').value='0';
+   let v=$('screen').querySelector('video');if(v)v.pause();else $('screen').innerHTML='';
+   toast('🌙 Sleep timer ended — playback paused');return}
+  let m=Math.floor(left/60000),s2=Math.floor(left%60000/1000);
+  $('sleepLeft').textContent='🌙 '+m+':'+String(s2).padStart(2,'0')+' left'},500)};
+$('mic').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Voice search is not supported in this browser — type instead');$('q').focus();return}
+ let rec=new SR();rec.lang='en-CA';rec.interimResults=true;
+ $('mic').classList.add('listening');toast('🎤 Listening… say a title or genre');
+ rec.onresult=e=>{let txt='';for(let i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+  $('q').value=txt;shown=60;render()};
+ rec.onend=()=>$('mic').classList.remove('listening');
+ rec.onerror=()=>{$('mic').classList.remove('listening');toast('Voice search stopped — try again or type')};
+ try{rec.start()}catch(e){$('mic').classList.remove('listening')}};
+const COLLECTIONS=[
+ ['🎃 Horror Classics','Every horror title in the library',r=>!!r[6]],
+ ['🦇 Vintage Horror (pre-1950)','Old-school scares',r=>r[6]&&r[1]&&r[1]<1950],
+ ['🎞️ Silent Era','Films from before 1932',r=>r[1]&&r[1]<1932],
+ ['🔎 Mystery & Thriller','Whodunits and suspense',r=>/mystery|thriller/.test(txt(r))],
+ ['😂 Comedy Vault','Laughs from every era',r=>/comedy/.test(txt(r))],
+ ['💥 Action & Serials','Action, westerns and cliffhanger serials',r=>/action|western|serial|adventure/.test(txt(r))],
+ ['🧒 Cartoon & Family','Kid-safe animation and family picks',r=>kids(r)],
+ ['🚀 NASA & Space','Space films and NASA television',r=>/nasa|space/.test(txt(r))],
+ ['📰 Newsreels & History','Newsreels and wartime history',r=>/newsreel|wartime|military/.test(txt(r))],
+ ['✦ Newer Picks 1950–2026','The newest legal titles',r=>r[1]>=1950],
+ ['📺 Complete Series & Collections','Episodes grouped by series',r=>!!r[7]],
+ ['★ My Top Rated','Titles you rated 4–5 stars',(r,s)=>((s.ratings||{})[key(r)]||0)>=4]
+];
+DECADES.forEach(dc=>COLLECTIONS.push(['📅 '+dc+'s','Everything from the '+dc+'s',
+ r=>!!r[1]&&Math.floor(r[1]/10)*10===dc]));
+COLLECTIONS.push(['📅 Year Unknown','Titles with no confirmed release year',r=>!r[1]]);
+function myCollections(){return store().collections||{}}
+function paintColSel(){let sel=$('dColSel');sel.innerHTML='';
+ Object.keys(myCollections()).forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+ if(!sel.options.length){let o=document.createElement('option');o.value='';o.textContent='(no collections yet — name one)';sel.appendChild(o)}}
+function addToCollection(r){if(!r)return;let name=($('dColNew').value||'').trim()||$('dColSel').value;
+ if(!name){toast('Name your collection first');$('dColNew').focus();return}
+ let s=store();s.collections=s.collections||{};s.collections[name]=s.collections[name]||{};
+ s.collections[name][key(r)]=1;save(s);$('dColNew').value='';paintColSel();
+ toast('Added to “'+name+'”')}
+function openCollection(name,test){activeCol={name:name,test:test};view='Collection';shown=60;
+ $('browseTitle').textContent='📚 '+name;render();
+ document.getElementById('browse').scrollIntoView({behavior:'smooth'})}
+function renderCollections(){let s=store(),b=base();
+ $('count').textContent='Collections · '+CAT.length.toLocaleString()+' playable in catalog · profile: '+profile();
+ $('grid').innerHTML='';$('more').hidden=true;
+ COLLECTIONS.forEach(c=>{let n=b.filter(r=>c[2](r,s)).length;if(!n)return;
+  let d=document.createElement('button');d.className='card colcard';d.type='button';
+  d.innerHTML='<div class="meta"><span class="badge">'+n.toLocaleString()+' titles</span><b></b><span class="muted"></span></div>';
+  d.querySelector('b').textContent=c[0];d.querySelector('.muted').textContent=c[1];
+  d.onclick=()=>openCollection(c[0],c[2]);$('grid').appendChild(d)});
+ Object.keys(myCollections()).forEach(name=>{let keys=myCollections()[name];
+  let n=b.filter(r=>keys[key(r)]).length;
+  let d=document.createElement('button');d.className='card colcard';d.type='button';
+  d.innerHTML='<div class="meta"><span class="badge">Yours · '+n+' titles</span><b></b><span class="muted">Your own collection</span></div>';
+  d.querySelector('b').textContent='⭐ '+name;
+  d.onclick=()=>openCollection(name,(r,s2)=>!!(((s2.collections||{})[name]||{})[key(r)]));
+  $('grid').appendChild(d)})}
+$('mwCollections').onclick=()=>{view='Collections';activeCol=null;
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.textContent==='Collections'));
+ $('browseTitle').textContent='Collections';render();
+ document.getElementById('browse').scrollIntoView({behavior:'smooth'})};
+$('mwOffline').onclick=()=>{view='Offline';activeCol=null;shown=60;
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.textContent==='Offline'));
+ $('browseTitle').textContent='Offline';render();
+ document.getElementById('browse').scrollIntoView({behavior:'smooth'})};
+$('mwExport').onclick=()=>{let s=store(),list=CAT.filter(r=>s.offline&&s.offline[key(r)]);
+ if(!list.length){toast('Offline list is empty — add titles with the Offline list button');return}
+ let lines=['Creepy Crawler TV — offline downloads','Created by Shaun Morgan',''].concat(list.map(r=>
+  (r[7]?r[7]+': ':'')+r[0]+(r[1]?' ('+r[1]+')':'')+'\n'+(r[3]?'https://archive.org/download/'+encodeURIComponent(r[2])+'/'+encodeURIComponent(r[3]):'https://archive.org/details/'+encodeURIComponent(r[2]))+'\n'));
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));
+ a.download='creepy-crawler-tv-offline.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ toast('Exported '+list.length+' offline download links')};
+function triviaFact(r){let bits=[];
+ if(r[1])bits.push('released in '+r[1]);
+ if(r[7])bits.push('part of “'+r[7]+'”');
+ if(r[6])bits.push('filed under Horror in this library');
+ bits.push('one of '+CAT.length.toLocaleString()+' legal titles here');
+ return '🧠 Trivia: “'+r[0]+'” was '+bits.join(', ')+'.'}
+let triviaAnswer=null;
+function triviaStats(){let s=store();return s.trivia||{score:0,played:0,streak:0,best:0}}
+function triviaScoreLine(){let st=triviaStats();
+ $('triviaScore').textContent='Score '+st.score+' · Played '+st.played+' · Streak '+st.streak+' · Best streak '+st.best+' · profile: '+profile()}
+function newTrivia(){if(CAT.length<10){toast('Catalog still loading');return}
+ let pool=base().filter(r=>r[1]&&(r[6]||/movie|comedy|animation|cartoon/i.test(r[4]+' '+r[5])));
+ if(pool.length<10)pool=base().filter(r=>r[1]);
+ let r=pool[Math.floor(Math.random()*pool.length)];
+ let kind=Math.floor(Math.random()*3),q='',opts=[],answer='';
+ if(kind===0){q='What year was “'+r[0]+'” released?';answer=String(r[1]);
+  let ys=new Set([r[1]]);let guard=0;
+  while(ys.size<4&&guard++<50)ys.add(Math.max(1896,r[1]+[-27,-11,-4,6,13,24][Math.floor(Math.random()*6)]));
+  opts=[...ys].map(String)}
+ else if(kind===1){let others=pool.filter(x=>x!==r&&x[0]!==r[0]);
+  let wrong=[];let guard=0;
+  while(wrong.length<3&&guard++<100){let w=others[Math.floor(Math.random()*others.length)];
+   if(!wrong.includes(w[0]))wrong.push(w[0])}
+  q='Which of these titles was released in '+r[1]+'?';answer=r[0];opts=[r[0],...wrong]}
+ else{let horror=base().filter(x=>x[6]);let notH=base().filter(x=>!x[6]&&x[0]);
+  if(horror.length&&notH.length>3){let h=horror[Math.floor(Math.random()*horror.length)];
+   let wrong=[];let guard=0;
+   while(wrong.length<3&&guard++<100){let w=notH[Math.floor(Math.random()*notH.length)];
+    if(!wrong.includes(w[0])&&w[0]!==h[0])wrong.push(w[0])}
+   q='Which of these is a horror title in the library?';answer=h[0];opts=[h[0],...wrong]}
+  else return newTrivia()}
+ opts.sort(()=>Math.random()-.5);triviaAnswer=answer;triviaScoreLine();
+ $('triviaQ').textContent=q;$('triviaNext').hidden=true;
+ let box=$('triviaOpts');box.innerHTML='';
+ opts.forEach(o=>{let b=document.createElement('button');b.type='button';b.textContent=o;
+  b.onclick=()=>{let s=store();s.trivia=s.trivia||{score:0,played:0,streak:0,best:0};
+   s.trivia.played++;let right=o===triviaAnswer;
+   if(right){s.trivia.score++;s.trivia.streak++;s.trivia.best=Math.max(s.trivia.best,s.trivia.streak)}
+   else s.trivia.streak=0;save(s);
+   box.querySelectorAll('button').forEach(x=>{x.disabled=true;
+    if(x.textContent===triviaAnswer)x.classList.add('right')});
+   if(!right)b.classList.add('wrong');
+   toast(right?'✅ Correct!':'❌ It was: '+triviaAnswer);
+   $('triviaNext').hidden=false;triviaScoreLine()};
+  box.appendChild(b)})}
+$('mwTrivia').onclick=()=>{$('triviaSec').hidden=false;newTrivia();
+ $('triviaSec').scrollIntoView({behavior:'smooth'})};
+$('triviaNext').onclick=newTrivia;
+$('triviaClose').onclick=()=>{$('triviaSec').hidden=true};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
 fetch('tv-catalog.json').then(r=>r.json()).then(d=>{CAT=d;
  hero=CAT.find(r=>r[0]==='Dracula'&&r[1]===1931)||CAT.find(r=>r[6]&&r[2]);
  if(hero){$('heroImg').src=img(hero);$('heroTitle').textContent=hero[0]+' ('+hero[1]+')';
@@ -244,7 +473,7 @@ fetch('tv-catalog.json').then(r=>r.json()).then(d=>{CAT=d;
  let horror=CAT.filter(r=>r[6]).length,newer=CAT.filter(r=>r[1]>=1950).length,
   series=new Set(CAT.filter(r=>r[7]).map(r=>r[7])).size,kid=CAT.filter(kids).length;
  $('stats').innerHTML=[CAT.length.toLocaleString()+' playable titles',horror+' horror',newer.toLocaleString()+' newer 1950–2026',
-  series+' series & collections',kid.toLocaleString()+' kid-safe','Live TV guide','Downloads','Watch party']
+  series+' series & collections',kid.toLocaleString()+' kid-safe','Live TV guide','Downloads','Watch party','🎲 Shuffle','🧠 Trivia','📚 Collections','⬇ Offline list']
   .map(x=>'<span class="chip">'+x+'</span>').join('');
  render();live();
  if(location.hash.startsWith('#watch=')){let k=decodeURIComponent(location.hash.slice(7));
