@@ -95,6 +95,7 @@ dialog img{height:260px}
 <p class="tag">Playable legal horror, classics, comedy, action, TV &amp; live channels — created by Shaun Morgan</p>
 <p id="heroMeta" class="muted">Loading catalog…</p>
 <div class="chips" id="stats"></div>
+<p class="bar" aria-label="Visit counter"><span class="chip" id="visit-counter-top" style="border-color:#ff7a1a;font-weight:800">👁 TV page visits: <span id="visit-count-top">…</span> · counted since Jan 2, 2027 · no cookies</span></p>
 <p class="bar"><button class="btn primary" id="heroPlay">▶ Play featured</button> <button id="heroList">+ My List</button> <button id="shuffleHorror">🎲 Shuffle Horror</button> <button id="shuffleAny">Shuffle Anything</button> <a class="btn" href="#live">Live TV</a> <a class="btn" href="#browse">Browse all</a></p>
 </div></section>
 
@@ -138,7 +139,7 @@ dialog img{height:260px}
 
 <footer><p>© 2027 Creepy Crawler Studios · Created by Shaun Morgan · English titles rights-checked for Canada + US; exact copy/score/poster clearance applies. No piracy links.</p>
 <p><a href="./">← Creepy Crawler Studios</a> · <a href="privacy.html">Privacy Policy</a></p>
-<p id="visit-counter" hidden>TV page visits: <span id="visit-count"></span> · counted since Jan 2, 2027 · no cookies</p></footer>
+<p id="visit-counter">👁 TV page visits: <span id="visit-count">…</span> · counted since Jan 2, 2027 · no cookies</p></footer>
 </main>
 
 <dialog id="detail"><img id="dImg" alt=""><div class="in"><div class="kicker" id="dKick"></div><h2 id="dTitle" style="margin:6px 0"></h2>
@@ -486,6 +487,5 @@ try{counted=sessionStorage.getItem('cctv-visit-counted')==='1'}catch(e){}
 var action=(optedOut||counted)?'get':'hit';
 fetch(BASE+action+'/'+KEY).then(function(r){return r.json()}).then(function(d){if(typeof d.value!=='number')return;
 if(action==='hit'){try{sessionStorage.setItem('cctv-visit-counted','1')}catch(e){}}
-document.getElementById('visit-count').textContent=d.value.toLocaleString();
-document.getElementById('visit-counter').hidden=false}).catch(function(){})})();
+var v=d.value.toLocaleString();document.getElementById('visit-count').textContent=v;document.getElementById('visit-count-top').textContent=v}).catch(function(){document.getElementById('visit-count').textContent='unavailable';document.getElementById('visit-count-top').textContent='unavailable'})})();
 </script></body></html>
