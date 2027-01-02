@@ -261,6 +261,7 @@ footer{margin-top:70px;border-top:1px solid var(--line);background:rgba(0,0,0,.2
       <a href="#witching-hour">Witching Hour</a>
       <a href="#games">Games</a>
       <a href="#spin">Spin Wheel</a>
+      <a href="tv.html">Creepy Crawler TV</a>
       <a href="#about">About</a>
       <a class="btn btn-primary btn-sm" href="https://www.instagram.com/creepycrawlerstudios/" target="_blank" rel="noopener">Instagram</a>
     </div>
@@ -611,6 +612,18 @@ footer{margin-top:70px;border-top:1px solid var(--line);background:rgba(0,0,0,.2
     </article>
   </section>
 
+  <!-- Creepy Crawler TV -->
+  <section id="tv" aria-labelledby="tv-h">
+    <div class="wrap">
+      <p class="eyebrow">Now streaming classics</p>
+      <h2 id="tv-h">Creepy Crawler TV</h2>
+      <p>6,093 verified English movies, shows and shorts rights-checked for Canada + US — legal classic horror with real poster artwork, search, Popular row, TV guide, live channels and a Pookie games section. Fire TV app in preparation. No piracy links, no paid downloads.</p>
+      <p><a class="btn btn-primary" href="tv.html">Open Creepy Crawler TV</a>
+      <a class="btn btn-ghost" href="https://www.paypal.com/paypalme/creepycrawler1969" target="_blank" rel="noopener">Donate via PayPal</a></p>
+      <p class="copy" id="tv-visit-counter" hidden>TV page visits: <span id="tv-visit-count"></span> · no cookies</p>
+    </div>
+  </section>
+
   <!-- About -->
   <section id="about" aria-labelledby="about-h">
     <div class="sec-head">
@@ -761,6 +774,13 @@ footer{margin-top:70px;border-top:1px solid var(--line);background:rgba(0,0,0,.2
     })
     .catch(function(){ /* counter service unreachable: leave hidden */ });
 })();
+</script>
+<script>
+// TV page visit total (read-only here; counting happens on tv.html). No cookies/personal data.
+fetch('https://countapi.mileshilliard.com/api/v1/get/creepy-crawler-tv-visits-7f3a91c4')
+.then(function(r){return r.json()}).then(function(d){if(typeof d.value!=='number')return;
+document.getElementById('tv-visit-count').textContent=d.value.toLocaleString();
+document.getElementById('tv-visit-counter').hidden=false;}).catch(function(){});
 </script>
 </body>
 </html>
